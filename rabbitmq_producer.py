@@ -1,45 +1,41 @@
-      
-import pika, json, uuid   
-from config import (RABBITMQ_HOST,
-                    QUEUE_NAME,
-                    EXCHANGE, RABBITMQ_PASSWORD, RABBITMQ_PORT, RABBITMQ_USER, ROUTING_KEY)
+  
+import pika
+import json
+import uuid
+from config import RABBITMQ_HOST, QUEUE_NAME, RABBITMQ_PASSWORD, RABBITMQ_PORT, RABBITMQ_USER
 
 def send_to_queue(data):
     try:
         credentials = pika.PlainCredentials(RABBITMQ_USER, RABBITMQ_PASSWORD)
-        connenction_params = pika.ConnectionParameters(host=RABBITMQ_HOST, port=RABBITMQ_PORT, credentials=credentials)
-        connection = pika.BlockingConnection(connenction_params)
+        params = pika.ConnectionParameters(host=RABBITMQ_HOST, port=RABBITMQ_PORT, credentials=credentials)
+        connection = pika.BlockingConnection(params)
         channel = connection.channel()
-        channel.exchange_declare(
-            exchange=EXCHANGE, exchange_type='direct', durable=True
-        )
 
-        channel.queue_declare(queue=QUEUE_NAME, durable=True, arguments={'x-queue-type': 'classic'})
-        channel.queue_bind(exchange=EXCHANGE, queue=QUEUE_NAME, routing_key=ROUTING_KEY)
+        channel.queue_declare(queue=QUEUE_NAME, durable=True)
 
-        celery_payload = {
-            "id": str(uuid.uuid4()), 
+        payload = {
+            "id": str(uuid.uuid4()),
             "task": "process_item",
             "args": [data],
             "kwargs": {}
         }
 
         channel.basic_publish(
-            exchange='',
+            exchange="",
             routing_key=QUEUE_NAME,
-            body=json.dumps(celery_payload),  
-            properties=pika.BasicProperties(
-                delivery_mode=2,
-                content_type="application/json",
-                content_encoding="utf-8"
-            )
+            body=json.dumps(payload),
+            properties=pika.BasicProperties(delivery_mode=2,
+            content_type="application/json",
+            content_encoding="utf-8")
         )
+
         connection.close()
-        print(f"message sent to queue: {data}")
+        print(f"sent to queue: {data}")
         return True
 
     except pika.exceptions.AMQPConnectionError:
-        print("could not connect to rabbitmq, is it running?")
+        print("rabbitmq not running")
+        return False
     except Exception as e:
-        print(f"error sending to queue: {e}")
-        return False        
+        print(f"something went wrong: {e}")
+        return False    
