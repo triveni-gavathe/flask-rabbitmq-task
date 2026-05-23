@@ -1,0 +1,177 @@
+{
+  "info": {
+    "_postman_id": "0e4eb195-247d-44fa-90d7-2c0555c034ce",
+    "name": "flask_task_collection",
+    "description": "Flask + Celery + RabbitMQ + Threading task",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53872069"
+  },
+  "item": [
+    {
+      "name": "Create item",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"item\":\"moblie\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5000/items",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Inserts item into DB with status=pending and sends to RabbitMQ queue.\n\nCelery worker will pick it up and set status=completed.\\\\n\\\\nReturns 202."
+      },
+      "response": []
+    },
+    {
+      "name": "Create Same Item Again",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"item\":\"moblie\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5000/items",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Send the same item again to test that same-item-name rows are handled safely.\n\nEach call creates a new row with a unique id.\n\nWorker updates by id, so only the correct row gets updated."
+      },
+      "response": []
+    },
+    {
+      "name": "Concurrent API",
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5000/concurrent?delay_value=2",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "concurrent"
+          ],
+          "query": [
+            {
+              "key": "delay_value",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "how many seconds httpbin should delay each response"
+      },
+      "response": []
+    },
+    {
+      "name": "400 — missing item field",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"item\":}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://127.0.0.1:5000/items",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "400 — Missing \"item\" field in request body"
+      },
+      "response": []
+    },
+    {
+      "name": "400 — missing delay_value",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://127.0.0.1:5000/concurrent?delay_value",
+          "protocol": "http",
+          "host": [
+            "127",
+            "0",
+            "0",
+            "1"
+          ],
+          "port": "5000",
+          "path": [
+            "concurrent"
+          ],
+          "query": [
+            {
+              "key": "delay_value",
+              "value": null
+            }
+          ]
+        },
+        "description": "400 Bad Request — missing delay_value query parameter"
+      },
+      "response": []
+    }
+  ]
+}

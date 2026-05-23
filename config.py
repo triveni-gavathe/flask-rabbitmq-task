@@ -1,0 +1,11 @@
+DATABASE_NAME='items.db'
+# RabbitMQ settings
+RABBITMQ_HOST = 'localhost'
+RABBITMQ_PORT=5672
+RABBITMQ_USER='guest'
+RABBITMQ_PASSWORD='guest'
+
+QUEUE_NAME = 'items_queue'
+EXCHANGE='items_exchange'
+ROUTING_KEY='items'
+BROKER_URL=f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASSWORD}@{RABBITMQ_HOST}:{RABBITMQ_PORT}/"
